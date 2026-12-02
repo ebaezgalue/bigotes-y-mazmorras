@@ -1009,7 +1009,7 @@ function enterPortal(o){o.t=o.life;o.used=true;G.zone={t:0,dur:20,n:o.n,sp:0.6,d
 function updZone(dt){const zn=G.zone;zn.t+=dt;zn.sp-=dt;
   if(zn.sp<=0){zn.sp=2.2;const c=zn.n>=3?2:1;for(let i=0;i<c;i++){const e=spawn('ladron');e.mode='seek';}}
   if(zn.n>=2&&!zn.dragon&&zn.t>3){zn.dragon=true;spawn('dragon');}
-  if(zn.t>=zn.dur){G.zone=null;G.retroT=1;const p=G.p;dropLoot(p.x+30,p.y,2);for(let i=0;i<10;i++)addGem(p.x+rnd(-60,60),p.y+rnd(-60,60),3);
+  if(zn.t>=zn.dur){G.zone=null;G.retroT=1.2;const p=G.p;dropLoot(p.x+30,p.y,2);for(let i=0;i<10;i++)addGem(p.x+rnd(-60,60),p.y+rnd(-60,60),3);
     for(let i=0;i<30;i++)G.parts.push(part(p.x,p.y,pick(['#ff3b3b','#ffd34d','#3fd08a','#22c8b8','#4da3ff','#c03fd0']),260,0.9,4));banner('🏆 ¡Superaste la Zona 8 bits!','#ffd34d');SND.zoneWin();save.zoneWin=true;checkUnlocks();}}
 function updEnemies(dt){const p=G.p;
   for(const e of G.en){if(e.dead)continue;if(e.flash>0)e.flash-=dt;if(e.orbCd>0)e.orbCd-=dt;
@@ -1413,7 +1413,7 @@ function render(){
   // números de daño
   for(const t of G.txt){const [x,y]=S2(t.x,t.y);const a=1-t.t/0.8;cx.globalAlpha=a;const sz=t.crit?20:t.small?11:14;cx.font=`900 ${sz}px system-ui`;cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(t.v,x,y);cx.fillStyle=t.hurt?'#ff4d5e':t.crit?'#ffd34d':t.armor?'#a9b0ba':'#fff';cx.fillText(t.v,x,y);}
   cx.globalAlpha=1;
-  {let pf=0;if(G.retroT>0){const k=Math.sin(Math.PI*clamp(G.retroT/1.6,0,1));if(k>0.05)pf=2+k*9;}if(G.zone)pf=Math.max(pf,3);if(pf)pixelate(pf);}
+  {let pf=0;if(G.retroT>0){const k=Math.sin(Math.PI*clamp(1-G.retroT/1.2,0,1));if(k>0.05)pf=1+k*10;}if(G.zone)pf=Math.max(pf,4*Math.min(1,G.zone.t/0.6));if(pf)pixelate(pf);}
   if(mouse.down&&state==='play'){cx.strokeStyle='rgba(255,200,120,0.7)';cx.lineWidth=2;const pr=8+Math.sin(G.t*10)*2;cx.beginPath();cx.arc(mouse.x,mouse.y,pr,0,7);cx.stroke();cx.beginPath();cx.arc(mouse.x,mouse.y,2,0,7);cx.stroke();}
   for(const o of G.portals){const [x,y]=S2(o.x,o.y),on=x>40&&x<W-40&&y>110&&y<H-40,pc2=['#ff3b3b','#ffd34d','#3fd08a','#22c8b8','#4da3ff','#c03fd0'][Math.floor(G.t*8)%6];
     cx.textAlign='center';
