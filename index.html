@@ -1371,7 +1371,11 @@ function render(){
   for(const k of G.keys)drawKey(k);if(G.gate)drawGate(G.gate);
   // entidades ordenadas por Y
   const ents=G.en.slice();ents.push({cat:true,y:p.y});for(const t of G.torches)ents.push({torch:t,y:t.y});ents.push({dotp:true,y:G.dot.y});ents.sort((a,b)=>a.y-b.y);
-  for(const e of ents){if(e.cat)drawCat();else if(e.torch)drawTorch(e.torch);else if(e.dotp)drawDot();else if(e.type.dragon||e.type.adv||e.type.thief)drawPix(e);else drawMouse(e);}
+  const isEn=e=>!(e.cat||e.torch||e.dotp),drawEnt=e=>{if(e.cat)drawCat();else if(e.torch)drawTorch(e.torch);else if(e.dotp)drawDot();else if(e.type.dragon||e.type.adv||e.type.thief)drawPix(e);else drawMouse(e);};
+  if(G.zone){const en=ents.filter(isEn);for(const e of en)drawEnt(e);   // zona 8 bits: solo los enemigos se pixelan
+    if(en.length){cx.save();cx.beginPath();for(const e of en){const s=Math.max(36,(e.r||12)*3);cx.rect(e.x-s,e.y-s,s*2,s*2);}cx.clip();pixelate(2);cx.restore();}
+    for(const e of ents)if(!isEn(e))drawEnt(e);}
+  else for(const e of ents)drawEnt(e);
   for(const o of G.portals)drawPortal(o);
   for(const c of G.claws){const [x,y,z]=clawTip(c);const tx=x,ty=y+z;
     cx.strokeStyle='#5d6670';cx.lineWidth=7;cx.lineCap='round';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(tx,ty);cx.stroke();
@@ -1413,7 +1417,7 @@ function render(){
   // números de daño
   for(const t of G.txt){const [x,y]=S2(t.x,t.y);const a=1-t.t/0.8;cx.globalAlpha=a;const sz=t.crit?20:t.small?11:14;cx.font=`900 ${sz}px system-ui`;cx.lineWidth=3;cx.strokeStyle='#000';cx.strokeText(t.v,x,y);cx.fillStyle=t.hurt?'#ff4d5e':t.crit?'#ffd34d':t.armor?'#a9b0ba':'#fff';cx.fillText(t.v,x,y);}
   cx.globalAlpha=1;
-  {let pf=0;if(G.retroT>0){const k=Math.sin(Math.PI*clamp(1-G.retroT/1.2,0,1));if(k>0.05)pf=1+k*10;}if(G.zone)pf=Math.max(pf,4*Math.min(1,G.zone.t/0.6));if(pf)pixelate(pf);}
+  {let pf=0;/* sin pixelado en la zona 8 bits (pedido de Eduardo) */if(pf)pixelate(pf);}
   if(mouse.down&&state==='play'){cx.strokeStyle='rgba(255,200,120,0.7)';cx.lineWidth=2;const pr=8+Math.sin(G.t*10)*2;cx.beginPath();cx.arc(mouse.x,mouse.y,pr,0,7);cx.stroke();cx.beginPath();cx.arc(mouse.x,mouse.y,2,0,7);cx.stroke();}
   for(const o of G.portals){const [x,y]=S2(o.x,o.y),on=x>40&&x<W-40&&y>110&&y<H-40,pc2=['#ff3b3b','#ffd34d','#3fd08a','#22c8b8','#4da3ff','#c03fd0'][Math.floor(G.t*8)%6];
     cx.textAlign='center';
