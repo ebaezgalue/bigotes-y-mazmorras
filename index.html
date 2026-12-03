@@ -823,7 +823,7 @@ function updChests(dt){const p=G.p;
   if(G.chT<=0){G.chT=70+Math.random()*30;if(G.chests.length<3&&!G.zone){const a=Math.random()*6.283,d=rnd(320,480);dropChest(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,0);}}
   for(const c of G.chests){c.t+=dt;
     if(c.st===0){if(Math.hypot(p.x-c.x,p.y-c.y)<p.r+28){c.st=1;c.ot=0;SND.chestOpen();}else if(Math.hypot(p.x-c.x,p.y-c.y)>2200)c.gone=true;}
-    else if(c.st===1){c.ot+=dt;if(c.ot>=0.9&&state==='play'){c.st=2;c.ot=0;openRoulette(c);}}
+    else if(c.st===1){c.ot+=dt;if(c.ot>=0.08&&state==="play"){c.st=2;c.ot=0;openRoulette(c);}}
     else{c.ot+=dt;if(c.ot>3)c.gone=true;}}
   G.chests=G.chests.filter(c=>!c.gone);}
 function updLeg2(dt){const L=G.S.leg||{},p=G.p;
